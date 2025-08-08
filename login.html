@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Bidyut Innovation - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+
+        .login-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* Left Side - Image Upload */
+        .left-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            object-fit: cover;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-placeholder {
+            width: 200px;
+            height: 200px;
+            border: 3px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logo-placeholder:hover {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .logo-placeholder span {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .company-info {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .company-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .company-info p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        /* Right Side - Login Form */
+        .right-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .login-form {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+
+        .login-header p {
+            opacity: 0.7;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4ecdc4;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+            color: #ff6b6b;
+            font-weight: 500;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid #4ecdc4;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+            color: #4ecdc4;
+            font-weight: 500;
+            display: none;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 30px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .loading-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            
+            .left-panel {
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .company-info h1 {
+                font-size: 2rem;
+            }
+            
+            .logo, .logo-placeholder {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .right-panel {
+                padding: 20px;
+            }
+            
+            .login-form {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Panel - Image Upload -->
+        <div class="left-panel">
+            <div class="logo-section">
+                <div class="logo-placeholder" id="logoPlaceholder" onclick="triggerFileUpload()">
+                    <span>🖼️</span>
+                    <div class="upload-text">
+                        Click to upload<br>company logo
+                    </div>
+                </div>
+                <img class="logo" id="logoImage" style="display: none;" alt="Company Logo">
+                <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="handleFileUpload(event)">
+            </div>
+            
+            <div class="company-info">
+                <h1>BIDYUT INNOVATION</h1>
+                <p>Let's Innovate</p>
+            </div>
+        </div>
+
+        <!-- Right Panel - Login Form -->
+        <div class="right-panel">
+            <div class="login-form">
+                <div class="login-header">
+                    <h2>🔐 Welcome Back</h2>
+                    <p>Please sign in to access the dashboard</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">👤 Username</label>
+                        <input type="text" id="username" class="form-input" placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">🔒 Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        🚀 Sign In
+                    </button>
+
+                    <div class="loading" id="loading">
+                        <div class="loading-spinner"></div>
+                        <p style="margin-top: 10px;">Authenticating...</p>
+                    </div>
+
+                    <div class="error-message" id="errorMessage">
+                        ❌ Invalid username or password
+                    </div>
+
+                    <div class="success-message" id="successMessage">
+                        ✅ Login successful! Redirecting...
+                    </div>
+                </form>
+
+                <div class="login-footer">
+                    <p>🤖 Robot Control & CO Monitoring System</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Credentials
+        const VALID_USERNAME = 'VISHAL';
+        const VALID_PASSWORD = 'BOSS';
+
+        // Check if already logged in
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = 'dashboard.html';
+        }
+
+        function triggerFileUpload() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const logoImage = document.getElementById('logoImage');
+                    const logoPlaceholder = document.getElementById('logoPlaceholder');
+                    
+                    logoImage.src = e.target.result;
+                    logoImage.style.display = 'block';
+                    logoPlaceholder.style.display = 'none';
+                    
+                    // Store image in localStorage
+                    localStorage.setItem('companyLogo', e.target.result);
+                    
+                    console.log('✅ Logo uploaded successfully');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showMessage(type, show = true) {
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+            const loading = document.getElementById('loading');
+            
+            // Hide all messages first
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+            loading.style.display = 'none';
+            
+            if (show) {
+                if (type === 'error') {
+                    errorMsg.style.display = 'block';
+                } else if (type === 'success') {
+                    successMsg.style.display = 'block';
+                } else if (type === 'loading') {
+                    loading.style.display = 'block';
+                }
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Show loading
+            showMessage('loading');
+            
+            // Simulate authentication delay
+            setTimeout(() => {
+                if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+                    // Success
+                    showMessage('success');
+                    
+                    // Store login state
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('username', username);
+                    localStorage.setItem('loginTime', new Date().toISOString());
+                    
+                    console.log('✅ Login successful');
+                    
+                    // Redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 2000);
+                } else {
+                    // Error
+                    showMessage('error');
+                    console.log('❌ Login failed');
+                    
+                    // Clear form
+                    document.getElementById('password').value = '';
+                    document.getElementById('password').focus();
+                }
+            }, 1500);
+        }
+
+        // Load saved logo if exists
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedLogo = localStorage.getItem('companyLogo');
+            if (savedLogo) {
+                const logoImage = document.getElementById('logoImage');
+                const logoPlaceholder = document.getElementById('logoPlaceholder');
+                
+                logoImage.src = savedLogo;
+                logoImage.style.display = 'block';
+                logoPlaceholder.style.display = 'none';
+            }
+            
+            console.log('🔐 Login page initialized');
+            console.log('👤 Valid credentials: Username=VISHAL, Password=BOSS');
+        });
+
+        // Enter key support
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const form = document.getElementById('loginForm');
+                form.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html> 

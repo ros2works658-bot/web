@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Unified Robot & CO Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            grid-template-rows: 1fr;
+            height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* Left Panel - CO Monitoring */
+        .left-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .co-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .co-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .ppm-value {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .ppm-safe { color: #4ecdc4; }
+        .ppm-warning { color: #ffd93d; }
+        .ppm-danger { color: #ff6b6b; }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .status.safe { background: rgba(78, 205, 196, 0.2); }
+        .status.warning { background: rgba(255, 217, 61, 0.2); }
+        .status.danger { background: rgba(255, 107, 107, 0.2); }
+
+        .timestamp {
+            color: #888;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .co-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .alert-settings {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .alert-settings h4 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .setting-group label {
+            flex: 1;
+            font-size: 0.9em;
+        }
+
+        .setting-group input[type="range"] {
+            flex: 2;
+        }
+
+        .setting-value {
+            min-width: 40px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Center Panel - Camera */
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .camera-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .camera-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .camera-header h3 {
+            color: #4ecdc4;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .camera-container {
+            flex: 1;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .camera-placeholder {
+            color: #666;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        /* Right Panel - Robot Control */
+        .right-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .robot-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .robot-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            grid-template-areas: 
+                ". forward ."
+                "left stop right"
+                ". backward .";
+        }
+
+        .btn-forward { grid-area: forward; background: linear-gradient(135deg, #28a745, #20c997); color: white; }
+        .btn-backward { grid-area: backward; background: linear-gradient(135deg, #dc3545, #fd7e14); color: white; }
+        .btn-left { grid-area: left; background: linear-gradient(135deg, #007bff, #6610f2); color: white; }
+        .btn-right { grid-area: right; background: linear-gradient(135deg, #6f42c1, #e83e8c); color: white; }
+        .btn-stop { grid-area: stop; background: linear-gradient(135deg, #6c757d, #495057); color: white; }
+
+        .control-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+
+
+        .speed-control {
+            margin-bottom: 20px;
+        }
+
+        .speed-control label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #4ecdc4;
+            font-size: 0.9em;
+        }
+
+        .speed-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+        }
+
+        .speed-value {
+            text-align: center;
+            font-weight: bold;
+            color: #007bff;
+            font-size: 1em;
+        }
+
+        .preset-commands {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .preset-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #6c757d;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.8em;
+        }
+
+        .preset-btn:hover {
+            background: #495057;
+            transform: translateY(-1px);
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-label {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        /* Alert System Styles */
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .alert-modal {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            border: 2px solid;
+            animation: alertPulse 1s infinite;
+        }
+
+        .alert-modal.danger {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+        }
+
+        .alert-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .alert-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .alert-message {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .alert-close {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .alert-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .alert-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            animation: badgePulse 2s infinite;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.8);
+            transform: scale(1.05);
+        }
+
+        @keyframes alertPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes badgePulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .live { animation: pulse 2s infinite; }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .dashboard-container {
+                grid-template-columns: 300px 1fr 300px;
+                gap: 15px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr;
+                height: auto;
+                min-height: 100vh;
+            }
+            
+            .left-panel, .right-panel {
+                flex-direction: row;
+                gap: 15px;
+            }
+            
+            .co-section, .robot-section {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="alert-badge" id="alertBadge">🚨 ALERT</div>
+    
+    <button class="logout-btn" onclick="logout()" title="Logout">
+        🚪 Logout
+    </button>
+
+    <div class="alert-overlay" id="alertOverlay">
+        <div class="alert-modal" id="alertModal">
+            <div class="alert-icon" id="alertIcon">⚠️</div>
+            <div class="alert-title" id="alertTitle">Alert</div>
+            <div class="alert-message" id="alertMessage">Alert message</div>
+            <button class="alert-close" onclick="closeAlert()">Acknowledge</button>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Left Panel - CO Monitoring -->
+        <div class="left-panel">
+            <div class="co-section">
+                <h3>🌡️ Current CO Level</h3>
+                <div id="ppmValue" class="ppm-value ppm-safe">-- PPM</div>
+                <div id="status" class="status safe">Waiting for data...</div>
+                <div class="timestamp" id="lastUpdate">Last update: --</div>
+                
+                <div class="co-controls">
+                    <button class="btn" onclick="fetchData()">🔄 Refresh</button>
+                    <button class="btn" onclick="toggleAutoRefresh()" id="autoBtn">🔴 Start Auto</button>
+                    <button class="btn secondary" onclick="testAlert()">🧪 Test</button>
+                </div>
+            </div>
+
+            <div class="alert-settings">
+                <h4>🔔 Alert Settings</h4>
+                <div class="setting-group">
+                    <label>Warning (PPM):</label>
+                    <input type="range" id="warningThreshold" min="0" max="100" value="25" oninput="updateThreshold('warning')">
+                    <span class="setting-value" id="warningValue">25</span>
+                </div>
+                <div class="setting-group">
+                    <label>Danger (PPM):</label>
+                    <input type="range" id="dangerThreshold" min="0" max="100" value="50" oninput="updateThreshold('danger')">
+                    <span class="setting-value" id="dangerValue">50</span>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="enableAudio" checked onclick="toggleAudioAlert()"> Audio Alerts
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="enableVisual" checked onclick="toggleVisualAlert()"> Visual Alerts
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel - Camera -->
+        <div class="center-panel">
+            <div class="camera-section">
+                <div class="camera-header">
+                    <h3>📹 Live Camera Feed</h3>
+                    <p>Real-time robot vision</p>
+                </div>
+                <div class="camera-container">
+                    <img src="http://164.52.221.34:8080/demo/cams/0/rgb?_method=SUB" 
+                         alt="Live Camera Feed" 
+                         class="camera-feed" 
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="camera-placeholder" style="display: none;">
+                        📹 Camera feed unavailable<br>
+                        <small>Check connection or camera status</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Robot Control -->
+        <div class="right-panel">
+            <div class="robot-section">
+                <h3>🎮 Robot Control</h3>
+                
+                <div class="control-grid">
+                    <button class="control-btn btn-forward" onclick="sendCommand('forward')">⬆️ Forward</button>
+                    <button class="control-btn btn-stop" onclick="sendCommand('stop')">⏹️ Stop</button>
+                    <button class="control-btn btn-left" onclick="sendCommand('left')">⬅️ Left</button>
+                    <button class="control-btn btn-right" onclick="sendCommand('right')">➡️ Right</button>
+                    <button class="control-btn btn-backward" onclick="sendCommand('backward')">⬇️ Backward</button>
+                </div>
+
+                <div class="speed-control">
+                    <label for="speedSlider">🚀 Speed Control</label>
+                    <input type="range" id="speedSlider" class="speed-slider" min="0.1" max="5.0" step="0.1" value="2.0">
+                    <div class="speed-value" id="speedValue">Speed: 2.0</div>
+                </div>
+
+                <div class="preset-commands">
+                    <button class="preset-btn" onclick="sendPresetCommand('circle')">🔄 Circle (F1)</button>
+                    <button class="preset-btn" onclick="sendPresetCommand('square')">⬜ Square (F2)</button>
+                    <button class="preset-btn" onclick="sendPresetCommand('spiral')">🌀 Spiral (F3)</button>
+                    <button class="preset-btn" onclick="sendPresetCommand('random')">🎲 Random (F4)</button>
+                </div>
+            </div>
+
+            <div class="robot-section">
+                <h3>📊 Robot Status</h3>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">X Position</div>
+                        <div class="status-value" id="posX">0.00</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Y Position</div>
+                        <div class="status-value" id="posY">0.00</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Orientation</div>
+                        <div class="status-value" id="orientation">0.00°</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Linear Velocity</div>
+                        <div class="status-value" id="linearVel">0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CO Monitoring Variables
+        let autoRefreshInterval;
+        let isAutoRefreshing = false;
+        let ppmHistory = [];
+        const maxHistoryLength = 10;
+        let lastAlertLevel = null;
+        let alertCooldown = false;
+
+        // Zenoh endpoint
+        const zenohEndpoint = 'http://164.52.221.34:8000/co_analytics/ppm';
+
+        // Alert thresholds
+        let warningThreshold = 25;
+        let dangerThreshold = 50;
+
+        // Robot Control Variables
+        const CLOUD_IP = '164.52.221.34';
+        const API_PORT = '8000';
+        const API_ENDPOINT = `http://${CLOUD_IP}:${API_PORT}/cmd_vel`;
+        
+        let currentSpeed = 2.0;
+        let isConnected = false;
+        let commandQueue = [];
+        let isExecuting = false;
+
+        // Gaming mode keyboard controls
+        let isMoving = false;
+        let currentDirection = null;
+        let movementInterval = null;
+        let pressedKeys = new Set();
+
+        // Check authentication
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                console.log('🔐 Authentication required - redirecting to login');
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication first
+            if (!checkAuth()) {
+                return;
+            }
+            
+            initializeSpeedControl();
+            testConnection();
+            updateStatus();
+            
+            // Initialize CO monitoring
+            updateThreshold('warning');
+            updateThreshold('danger');
+            
+            // Welcome message
+            const username = localStorage.getItem('username') || 'User';
+            console.log(`🚀 Welcome ${username}! Dashboard initialized`);
+            console.log('🎮 GAMING MODE ACTIVATED');
+            console.log('⌨️ Movement: W/A/S/D or Arrow Keys (hold for continuous movement)');
+            console.log('⏹️ Stop: Space');
+            console.log('🎯 Presets: F1=Circle, F2=Square, F3=Spiral, F4=Random');
+        });
+
+        // CO Monitoring Functions
+        function updateThreshold(type) {
+            if (type === 'warning') {
+                warningThreshold = parseInt(document.getElementById('warningThreshold').value);
+                document.getElementById('warningValue').textContent = warningThreshold;
+            } else if (type === 'danger') {
+                dangerThreshold = parseInt(document.getElementById('dangerThreshold').value);
+                document.getElementById('dangerValue').textContent = dangerThreshold;
+            }
+        }
+
+        function playAlertSound(level) {
+            const enableAudio = document.getElementById('enableAudio');
+            if (!enableAudio || !enableAudio.checked) return;
+            if (level !== 'danger') return;
+
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            const frequency = 3000;
+            const duration = 3;
+
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function showAlert(level, ppmValue) {
+            const enableVisual = document.getElementById('enableVisual');
+            if (!enableVisual || !enableVisual.checked) return;
+            if (alertCooldown) return;
+            if (level !== 'danger') return;
+
+            const overlay = document.getElementById('alertOverlay');
+            const modal = document.getElementById('alertModal');
+            const icon = document.getElementById('alertIcon');
+            const title = document.getElementById('alertTitle');
+            const message = document.getElementById('alertMessage');
+            const badge = document.getElementById('alertBadge');
+
+            modal.classList.remove('safe', 'warning', 'danger');
+
+            const alertData = {
+                icon: '🚨',
+                title: 'DANGER - High CO Level',
+                message: `CO level is dangerously high at ${ppmValue.toFixed(2)} PPM! Immediate action required!`,
+                class: 'danger'
+            };
+
+            icon.textContent = alertData.icon;
+            title.textContent = alertData.title;
+            message.textContent = alertData.message;
+            modal.classList.add(alertData.class);
+
+            overlay.style.display = 'flex';
+            badge.style.display = 'block';
+
+            alertCooldown = true;
+            setTimeout(() => {
+                alertCooldown = false;
+            }, 5000);
+        }
+
+        function closeAlert() {
+            document.getElementById('alertOverlay').style.display = 'none';
+            document.getElementById('alertBadge').style.display = 'none';
+        }
+
+        function testAlert() {
+            showAlert('danger', 75);
+            playAlertSound('danger');
+        }
+
+        function toggleAudioAlert() {
+            const enableAudio = document.getElementById('enableAudio');
+            console.log(`Audio alerts ${enableAudio.checked ? 'enabled' : 'disabled'}`);
+        }
+
+        function toggleVisualAlert() {
+            const enableVisual = document.getElementById('enableVisual');
+            console.log(`Visual alerts ${enableVisual.checked ? 'enabled' : 'disabled'}`);
+        }
+
+        function decodeBase64ToFloat(base64String) {
+            try {
+                const binaryString = atob(base64String);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                
+                const dataView = new DataView(bytes.buffer);
+                const floatValue = dataView.getFloat32(4, true);
+                
+                return floatValue;
+            } catch (error) {
+                console.error('Decode error:', error);
+                return null;
+            }
+        }
+
+        function updatePPMDisplay(ppmValue) {
+            const ppmElement = document.getElementById('ppmValue');
+            const statusElement = document.getElementById('status');
+            const lastUpdateElement = document.getElementById('lastUpdate');
+            
+            ppmElement.textContent = `${ppmValue.toFixed(2)} PPM`;
+            lastUpdateElement.textContent = `Last update: ${new Date().toLocaleTimeString()}`;
+            
+            let alertLevel;
+            ppmElement.classList.remove('ppm-safe', 'ppm-warning', 'ppm-danger');
+            statusElement.classList.remove('safe', 'warning', 'danger');
+            
+            if (ppmValue < warningThreshold) {
+                alertLevel = 'safe';
+                ppmElement.classList.add('ppm-safe');
+                statusElement.classList.add('safe');
+                statusElement.textContent = '✅ Safe Level';
+            } else if (ppmValue < dangerThreshold) {
+                alertLevel = 'warning';
+                ppmElement.classList.add('ppm-warning');
+                statusElement.classList.add('warning');
+                statusElement.textContent = '⚠️ Elevated Level';
+            } else {
+                alertLevel = 'danger';
+                ppmElement.classList.add('ppm-danger');
+                statusElement.classList.add('danger');
+                statusElement.textContent = '🚨 High Level!';
+            }
+            
+            if (alertLevel !== lastAlertLevel) {
+                if (alertLevel === 'danger') {
+                    showAlert(alertLevel, ppmValue);
+                    playAlertSound(alertLevel);
+                }
+                lastAlertLevel = alertLevel;
+            }
+            
+            ppmHistory.push(ppmValue);
+            if (ppmHistory.length > maxHistoryLength) {
+                ppmHistory.shift();
+            }
+        }
+
+        async function fetchData() {
+            try {
+                console.log('🔄 Fetching data from Zenoh...');
+                
+                const response = await fetch(zenohEndpoint);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Raw Zenoh response:', data);
+                
+                if (data && data.length > 0 && data[0].value) {
+                    const base64Value = data[0].value;
+                    const ppmValue = decodeBase64ToFloat(base64Value);
+                    
+                    if (ppmValue !== null) {
+                        updatePPMDisplay(ppmValue);
+                        console.log(`📊 CO Level: ${ppmValue.toFixed(2)} PPM`);
+                    } else {
+                        console.log('❌ Failed to decode PPM value');
+                    }
+                } else {
+                    console.log('❌ No data received from Zenoh');
+                }
+                
+            } catch (error) {
+                console.log(`❌ Error: ${error.message}`);
+                console.error('Fetch error:', error);
+            }
+        }
+
+        function toggleAutoRefresh() {
+            const btn = document.getElementById('autoBtn');
+            
+            if (isAutoRefreshing) {
+                clearInterval(autoRefreshInterval);
+                isAutoRefreshing = false;
+                btn.textContent = '🔴 Start Auto';
+                btn.classList.remove('live');
+                console.log('⏸️ Auto-refresh stopped');
+            } else {
+                autoRefreshInterval = setInterval(fetchData, 2000);
+                isAutoRefreshing = true;
+                btn.textContent = '🟢 Stop Auto';
+                btn.classList.add('live');
+                console.log('▶️ Auto-refresh started (2s interval)');
+                fetchData();
+            }
+        }
+
+        // Robot Control Functions
+        function initializeSpeedControl() {
+            const speedSlider = document.getElementById('speedSlider');
+            const speedValue = document.getElementById('speedValue');
+            
+            speedSlider.addEventListener('input', function() {
+                currentSpeed = parseFloat(this.value);
+                speedValue.textContent = `Speed: ${currentSpeed}`;
+                console.log(`Speed updated to ${currentSpeed}`);
+            });
+        }
+
+        async function testConnection() {
+            try {
+                const response = await fetch(`http://${CLOUD_IP}:${API_PORT}/status`, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    setConnectionStatus(true);
+                    console.log('✅ Connected to cloud robot control system');
+                } else {
+                    setConnectionStatus(false);
+                    console.log('❌ Failed to connect to cloud system');
+                }
+            } catch (error) {
+                setConnectionStatus(false);
+                console.log(`❌ Connection error: ${error.message}`);
+            }
+        }
+
+        function setConnectionStatus(connected) {
+            isConnected = connected;
+            console.log(connected ? '✅ Connected' : '❌ Disconnected');
+        }
+
+        async function sendCommand(direction) {
+            if (!isConnected) {
+                console.log('❌ Not connected to cloud system');
+                return;
+            }
+
+            let linearX = 0, angularZ = 0;
+            
+            switch(direction) {
+                case 'forward':
+                    linearX = currentSpeed;
+                    break;
+                case 'backward':
+                    linearX = -currentSpeed;
+                    break;
+                case 'left':
+                    angularZ = currentSpeed;
+                    break;
+                case 'right':
+                    angularZ = -currentSpeed;
+                    break;
+                case 'stop':
+                    linearX = 0;
+                    angularZ = 0;
+                    break;
+            }
+
+            await sendTwistCommand(linearX, angularZ, direction);
+        }
+
+        async function sendPresetCommand(preset) {
+            if (!isConnected) {
+                console.log('❌ Not connected to cloud system');
+                return;
+            }
+
+            console.log(`🎯 Executing ${preset} pattern...`);
+            
+            switch(preset) {
+                case 'circle':
+                    await executeCircle();
+                    break;
+                case 'square':
+                    await executeSquare();
+                    break;
+                case 'spiral':
+                    await executeSpiral();
+                    break;
+                case 'random':
+                    await executeRandom();
+                    break;
+            }
+        }
+
+        async function executeCircle() {
+            const steps = 20;
+            for (let i = 0; i < steps; i++) {
+                await sendTwistCommand(1.0, 1.0, 'circle');
+                await sleep(200);
+            }
+            await sendTwistCommand(0, 0, 'stop');
+        }
+
+        async function executeSquare() {
+            const sideSteps = 10;
+            const turnSteps = 5;
+            
+            for (let side = 0; side < 4; side++) {
+                for (let i = 0; i < sideSteps; i++) {
+                    await sendTwistCommand(1.0, 0, 'square-forward');
+                    await sleep(200);
+                }
+                for (let i = 0; i < turnSteps; i++) {
+                    await sendTwistCommand(0, 1.0, 'square-turn');
+                    await sleep(200);
+                }
+            }
+            await sendTwistCommand(0, 0, 'stop');
+        }
+
+        async function executeSpiral() {
+            for (let i = 0; i < 30; i++) {
+                const speed = 1.0 + (i * 0.1);
+                await sendTwistCommand(speed, 1.0, 'spiral');
+                await sleep(200);
+            }
+            await sendTwistCommand(0, 0, 'stop');
+        }
+
+        async function executeRandom() {
+            const commands = [
+                {linear: 1.0, angular: 0, name: 'forward'},
+                {linear: -1.0, angular: 0, name: 'backward'},
+                {linear: 0, angular: 1.0, name: 'left'},
+                {linear: 0, angular: -1.0, name: 'right'}
+            ];
+            
+            for (let i = 0; i < 10; i++) {
+                const cmd = commands[Math.floor(Math.random() * commands.length)];
+                await sendTwistCommand(cmd.linear, cmd.angular, `random-${cmd.name}`);
+                await sleep(500);
+            }
+            await sendTwistCommand(0, 0, 'stop');
+        }
+
+        async function sendTwistCommand(linearX, angularZ, commandName) {
+            try {
+                const cdrData = createTwistCDR(linearX, angularZ);
+                
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/octet-stream'
+                    },
+                    body: cdrData
+                });
+
+                if (response.ok) {
+                    console.log(`✅ ${commandName}: linear_x=${linearX}, angular_z=${angularZ}`);
+                    updateRobotStatus(linearX, angularZ);
+                } else {
+                    console.log(`❌ ${commandName} failed: ${response.status}`);
+                }
+            } catch (error) {
+                console.log(`❌ ${commandName} error: ${error.message}`);
+            }
+        }
+
+        function createTwistCDR(linearX, angularZ) {
+            const header = new Uint8Array([0x00, 0x00, 0x00, 0x00]);
+            
+            const linearXBytes = doubleToBytes(linearX);
+            const linearYBytes = doubleToBytes(0.0);
+            const linearZBytes = doubleToBytes(0.0);
+            const angularXBytes = doubleToBytes(0.0);
+            const angularYBytes = doubleToBytes(0.0);
+            const angularZBytes = doubleToBytes(angularZ);
+            
+            const cdrData = new Uint8Array(52);
+            cdrData.set(header, 0);
+            cdrData.set(linearXBytes, 4);
+            cdrData.set(linearYBytes, 12);
+            cdrData.set(linearZBytes, 20);
+            cdrData.set(angularXBytes, 28);
+            cdrData.set(angularYBytes, 36);
+            cdrData.set(angularZBytes, 44);
+            
+            return cdrData;
+        }
+
+        function doubleToBytes(value) {
+            const buffer = new ArrayBuffer(8);
+            const view = new DataView(buffer);
+            view.setFloat64(0, value, false);
+            return new Uint8Array(buffer);
+        }
+
+        function updateRobotStatus(linearX, angularZ) {
+            const posX = document.getElementById('posX');
+            const posY = document.getElementById('posY');
+            const orientation = document.getElementById('orientation');
+            const linearVel = document.getElementById('linearVel');
+            
+            linearVel.textContent = linearX.toFixed(2);
+            
+            if (linearX !== 0 || angularZ !== 0) {
+                const currentX = parseFloat(posX.textContent);
+                const currentY = parseFloat(posY.textContent);
+                const currentTheta = parseFloat(orientation.textContent);
+                
+                posX.textContent = (currentX + linearX * 0.1).toFixed(2);
+                posY.textContent = (currentY + angularZ * 0.1).toFixed(2);
+                orientation.textContent = (currentTheta + angularZ * 10).toFixed(2) + '°';
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function updateStatus() {
+            if (!isConnected) {
+                testConnection();
+            }
+            setTimeout(updateStatus, 10000);
+        }
+
+        // Gaming mode keyboard controls
+        document.addEventListener('keydown', function(event) {
+            event.preventDefault();
+            
+            switch(event.key.toLowerCase()) {
+                case 'w':
+                case 'arrowup':
+                    if (currentDirection !== 'forward') {
+                        stopMovement();
+                        currentDirection = 'forward';
+                        startMovement('forward');
+                    }
+                    pressedKeys.add(event.key.toLowerCase());
+                    break;
+                case 's':
+                case 'arrowdown':
+                    if (currentDirection !== 'backward') {
+                        stopMovement();
+                        currentDirection = 'backward';
+                        startMovement('backward');
+                    }
+                    pressedKeys.add(event.key.toLowerCase());
+                    break;
+                case 'a':
+                case 'arrowleft':
+                    if (currentDirection !== 'left') {
+                        stopMovement();
+                        currentDirection = 'left';
+                        startMovement('left');
+                    }
+                    pressedKeys.add(event.key.toLowerCase());
+                    break;
+                case 'd':
+                case 'arrowright':
+                    if (currentDirection !== 'right') {
+                        stopMovement();
+                        currentDirection = 'right';
+                        startMovement('right');
+                    }
+                    pressedKeys.add(event.key.toLowerCase());
+                    break;
+                case ' ':
+                    stopMovement();
+                    break;
+                case 'f1':
+                    event.preventDefault();
+                    sendPresetCommand('circle');
+                    break;
+                case 'f2':
+                    event.preventDefault();
+                    sendPresetCommand('square');
+                    break;
+                case 'f3':
+                    event.preventDefault();
+                    sendPresetCommand('spiral');
+                    break;
+                case 'f4':
+                    event.preventDefault();
+                    sendPresetCommand('random');
+                    break;
+            }
+        });
+
+        document.addEventListener('keyup', function(event) {
+            switch(event.key.toLowerCase()) {
+                case 'w':
+                case 'arrowup':
+                    pressedKeys.delete('w');
+                    pressedKeys.delete('arrowup');
+                    if (currentDirection === 'forward' && !pressedKeys.has('w') && !pressedKeys.has('arrowup')) {
+                        stopMovement();
+                    }
+                    break;
+                case 's':
+                case 'arrowdown':
+                    pressedKeys.delete('s');
+                    pressedKeys.delete('arrowdown');
+                    if (currentDirection === 'backward' && !pressedKeys.has('s') && !pressedKeys.has('arrowdown')) {
+                        stopMovement();
+                    }
+                    break;
+                case 'a':
+                case 'arrowleft':
+                    pressedKeys.delete('a');
+                    pressedKeys.delete('arrowleft');
+                    if (currentDirection === 'left' && !pressedKeys.has('a') && !pressedKeys.has('arrowleft')) {
+                        stopMovement();
+                    }
+                    break;
+                case 'd':
+                case 'arrowright':
+                    pressedKeys.delete('d');
+                    pressedKeys.delete('arrowright');
+                    if (currentDirection === 'right' && !pressedKeys.has('d') && !pressedKeys.has('arrowright')) {
+                        stopMovement();
+                    }
+                    break;
+            }
+        });
+
+        function startMovement(direction) {
+            if (isMoving) return;
+            isMoving = true;
+            
+            sendCommand(direction);
+            
+            movementInterval = setInterval(() => {
+                sendCommand(direction);
+            }, 100);
+        }
+
+        function stopMovement() {
+            if (movementInterval) {
+                clearInterval(movementInterval);
+                movementInterval = null;
+            }
+            isMoving = false;
+            currentDirection = null;
+            sendCommand('stop');
+        }
+
+        function logout() {
+            console.log('🚪 Logging out...');
+            
+            // Clear authentication data
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('loginTime');
+            
+            // Redirect to login page
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html> 
